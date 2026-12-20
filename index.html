@@ -38,66 +38,150 @@
       background: var(--sky-top); color: #f8f3ff;
       font-family: "Trebuchet MS", "Segoe UI", sans-serif; overflow: hidden;
     }
+
+    /* Lock Screen */
     #lockScreen {
-      position: fixed; inset: 0; z-index: 30;
+      position: fixed; inset: 0; z-index: 50;
       display: flex; align-items: center; justify-content: center; padding: 20px;
       background: radial-gradient(circle at top, var(--sky-mid), var(--sky-top) 70%);
     }
     .glass-card {
       width: min(390px, 100%); padding: 32px 26px; border-radius: 24px;
-      background: rgba(24, 15, 36, 0.88); border: 1px solid rgba(255,255,255,0.2);
-      text-align: center;
+      background: rgba(24, 15, 36, 0.9); border: 1px solid rgba(255,255,255,0.22);
+      text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
     }
     .eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
     h1 { margin: 0; font-size: 26px; }
-    .sub { margin: 8px 0 10px; color: #d6cbe8; font-size: 14px; }
+    .sub { margin: 8px 0 8px; color: #d6cbe8; font-size: 14px; }
     .hint { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.08em; color: var(--accent); }
     input {
       width: 100%; padding: 12px 14px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
       color: #fff; font-size: 16px; margin-bottom: 12px;
     }
-    button { cursor: pointer; border: none; border-radius: 999px; font-family: inherit; }
+    button { cursor: pointer; border: none; border-radius: 999px; font-family: inherit; transition: transform 0.2s ease, opacity 0.3s ease; }
+    button:hover { transform: translateY(-1px); }
     #unlockBtn { width: 100%; padding: 12px; background: var(--accent); color: #150d1d; font-weight: 700; font-size: 15px; }
     .error { min-height: 20px; color: #ff9eb5; font-size: 13px; margin: 10px 0 0; }
+
+    /* Main Stage */
     #skyScreen { display: none; width: 100%; height: 100%; position: relative; }
     .hud {
-      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 5;
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 15;
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+      pointer-events: none;
     }
-    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
     .chip, .ghost-btn {
       padding: 7px 13px; font-size: 12px; background: rgba(15,10,26,0.72);
       color: #f3ecff; border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(6px);
     }
-    .chip.active { background: var(--accent); color: #150d1d; font-weight: 700; }
-    .sky-svg { width: 100%; height: 100%; }
-    .name-pill { fill: rgba(16,11,27,0.82); stroke: var(--accent); stroke-width: 1.6; }
+    .chip.active { background: var(--accent); color: #150d1d; font-weight: 700; border-color: transparent; }
+
+    .sky-svg { width: 100%; height: 100%; display: block; }
+    .name-pill { fill: rgba(16,11,27,0.84); stroke: var(--accent); stroke-width: 1.6; }
     .name-text { fill: #fff7fb; font-size: 13px; font-weight: 700; }
-    .trigger-orb { cursor: pointer; }
-    .trigger-label { fill: #fff4dc; font-size: 13px; font-weight: 600; }
-    .orb-pulse { transform-box: fill-box; transform-origin: center; animation: pulseOrb 2.6s ease-in-out infinite; }
-    @keyframes pulseOrb { 0%,100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.16); opacity: 1; } }
+
+    /* Narrative Box at Top */
+    #narrativeBox {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      z-index: 14; width: min(680px, 92%);
+      padding: 16px 22px; border-radius: 18px;
+      background: rgba(12, 8, 22, 0.72); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+      text-align: center; font-size: 15px; line-height: 1.65; color: #fff8f0;
+      opacity: 0; transition: opacity 1.1s ease;
+      pointer-events: none;
+    }
+    #narrativeBox.show { opacity: 1; }
+    #seasonTag {
+      display: block; margin-bottom: 6px; font-size: 11px;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 700;
+    }
+
+    /* Speech Bubbles inside SVG */
+    .bubble-group { opacity: 0; transition: opacity 0.7s ease; }
+    .bubble-group.show { opacity: 1; }
+    .bubble-rect { fill: #ffffff; stroke: #2b2133; stroke-width: 2; }
+    .bubble-text { fill: #1d1524; font-size: 13px; font-weight: 700; }
+
+    /* Character Animations */
+    #miguelPos { transition: transform 4.5s cubic-bezier(0.22, 1, 0.36, 1); }
     .idle-sway { transform-origin: 0px 30px; animation: sway 4.2s ease-in-out infinite; }
     .idle-sway-alt { transform-origin: 0px 30px; animation: sway 4.2s ease-in-out 0.7s infinite; }
-    @keyframes sway { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.8deg); } }
+    @keyframes sway { 0%,100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.7deg); } }
+
+    .hair-miguel { fill: #231d2c; transition: fill 3.5s ease; }
+    .hood-michaella { fill: var(--accent); transition: fill 3.5s ease; }
+    .elder-details { opacity: 0; transition: opacity 3.5s ease; }
+    .is-elder .hair-miguel { fill: #dcdde5; }
+    .is-elder .elder-details { opacity: 1; }
+
+    .season-layer { opacity: 0; transition: opacity 1.8s ease; }
+    .season-layer.show { opacity: 1; }
+
+    /* Moving seasonal animations */
+    @keyframes rainFall {
+      from { transform: translate(0, -140px); }
+      to   { transform: translate(-55px, 280px); }
+    }
+    @keyframes leafDrift {
+      0%   { transform: translate(0, -80px) rotate(0deg); }
+      50%  { transform: translate(36px, 140px) rotate(170deg); }
+      100% { transform: translate(-24px, 340px) rotate(360deg); }
+    }
+    @keyframes snowFall {
+      0%   { transform: translate(0, -100px); }
+      50%  { transform: translate(22px, 130px); }
+      100% { transform: translate(-18px, 320px); }
+    }
+
+    .rain-drop  { animation: rainFall 0.9s linear infinite; }
+    .leaf-piece { animation: leafDrift 5.5s ease-in-out infinite; }
+    .snow-flake { animation: snowFall 6.5s ease-in-out infinite; }
+
+    /* Smooth hill & sky tints per season */
+    #skyGrad stop, #grassBack, #grassFront, .hill-shape { transition: stop-color 2s ease, fill 2s ease; }
+    body.season-rain #hillBack   { fill: #172b36; }
+    body.season-rain #hillFront  { fill: #1f3c4a; }
+    body.season-autumn #hillBack { fill: #5c3424; }
+    body.season-autumn #hillFront{ fill: #8a4b26; }
+    body.season-winter #hillBack { fill: #8ea6bd; }
+    body.season-winter #hillFront{ fill: #c6d8e8; }
+
+    /* Open Letter CTA button (appears at end) */
+    #openLetterBtn {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 20; padding: 14px 30px;
+      background: var(--accent); color: #150d1d; font-weight: 800; font-size: 15px;
+      letter-spacing: 0.04em; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0; pointer-events: none; transition: opacity 1s ease, transform 1s ease;
+    }
+    #openLetterBtn.show {
+      opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+    }
+
+    /* Letter Modal */
     .letter-backdrop {
-      position: fixed; inset: 0; z-index: 40; display: none;
+      position: fixed; inset: 0; z-index: 60; display: none;
       align-items: center; justify-content: center; padding: 20px;
-      background: rgba(8,5,16,0.7);
+      background: rgba(8,5,16,0.74); backdrop-filter: blur(6px);
     }
     .letter-backdrop.open { display: flex; }
     .letter-sheet {
-      position: relative; width: min(520px, 100%); max-height: 84vh; overflow-y: auto;
+      position: relative; width: min(540px, 100%); max-height: 84vh; overflow-y: auto;
       padding: 34px 30px; border-radius: 18px; background: #fbf4e6; color: #2a2129;
-      border-top: 6px solid var(--accent);
+      border-top: 6px solid var(--accent); box-shadow: 0 28px 70px rgba(0,0,0,0.55);
     }
+    .letter-sheet p { line-height: 1.75; margin: 0 0 14px; font-size: 15.5px; }
     .close-btn { position: absolute; top: 16px; right: 16px; padding: 6px 14px; background: #2a2129; color: #fff; font-size: 12px; }
   </style>
 </head>
 <body>
   <audio id="bgMusic" loop preload="auto"><source src="paraluman.mp3" type="audio/mpeg"></audio>
 
+  <!-- Password Gate -->
   <section id="lockScreen">
     <div class="glass-card">
       <p class="eyebrow">Private Sky</p>
@@ -110,6 +194,7 @@
     </div>
   </section>
 
+  <!-- Constellation Story Stage -->
   <main id="skyScreen">
     <header class="hud">
       <div class="hud-group">
@@ -119,11 +204,16 @@
       </div>
       <div class="hud-group">
         <button type="button" id="audioBtn" class="ghost-btn" onclick="toggleAudio()">Play Paraluman</button>
-        <button type="button" class="ghost-btn" onclick="drawSky()">Replay Sky</button>
+        <button type="button" class="ghost-btn" onclick="startStory()">Replay Story</button>
       </div>
     </header>
 
-    <svg viewBox="0 0 900 540" class="sky-svg">
+    <div id="narrativeBox">
+      <span id="seasonTag"></span>
+      <span id="narrativeText"></span>
+    </div>
+
+    <svg id="sceneSvg" viewBox="0 0 900 540" class="sky-svg">
       <defs>
         <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--sky-top)" />
@@ -138,37 +228,63 @@
           <stop offset="0%" stop-color="var(--grass-front)" />
           <stop offset="100%" stop-color="var(--grass-deep)" />
         </linearGradient>
-        <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.85" />
-          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <rect x="0" y="0" width="900" height="540" fill="url(#skyGrad)" />
       <g id="starField"></g>
       <g id="constellationLines"></g>
       <g id="constellationNodes"></g>
-      <path d="M0 375 Q240 315 510 368 T900 355 L900 540 L0 540 Z" fill="url(#grassBack)" />
-      <path d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
+
+      <!-- Weather / Season overlays -->
+      <g id="rainLayer" class="season-layer"></g>
+      <g id="leafLayer" class="season-layer"></g>
+      <g id="snowLayer" class="season-layer"></g>
+
+      <!-- Hills & Grass -->
+      <path id="hillBack" class="hill-shape" d="M0 375 Q240 315 510 368 T900 355 L900 540 L0 540 Z" fill="url(#grassBack)" />
+      <path id="hillFront" class="hill-shape" d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
       <g id="grassTufts"></g>
 
-      <g class="trigger-orb" transform="translate(450, 215)" onclick="openLetter()">
-        <circle r="38" fill="url(#orbGlow)" class="orb-pulse" />
-        <circle r="13" fill="#fff9e6" stroke="var(--accent)" stroke-width="3" />
-        <polygon points="0,-7 2,-2 7,0 2,2 0,7 -2,2 -7,0 -2,-2" fill="var(--accent)" />
-        <text y="58" text-anchor="middle" class="trigger-label">Tap the star to unfold</text>
+      <!-- White Speech Bubble: Michaella -->
+      <g id="bubbleMicha" class="bubble-group" transform="translate(520, 260)">
+        <rect x="-135" y="0" width="270" height="52" rx="18" class="bubble-rect" />
+        <polygon points="0,52 14,52 4,66" class="bubble-rect" />
+        <text x="0" y="23" text-anchor="middle" class="bubble-text">Hey, come sit with me and</text>
+        <text x="0" y="41" text-anchor="middle" class="bubble-text">watch the constellations?</text>
       </g>
 
-      <g transform="translate(385, 424)">
+      <!-- White Speech Bubble: Miguel -->
+      <g id="bubbleMiguel" class="bubble-group" transform="translate(155, 290)">
+        <rect x="-110" y="0" width="220" height="44" rx="18" class="bubble-rect" />
+        <polygon points="-20,44 -6,44 -16,58" class="bubble-rect" />
+        <text x="0" y="27" text-anchor="middle" class="bubble-text">alright, on my way ganda!</text>
+      </g>
+
+      <!-- Miguel (starts left at x=120, walks to x=385 and sits) -->
+      <g id="miguelPos" transform="translate(120, 424)">
         <g class="idle-sway">
-          <path d="M-6 28 L34 44 L54 44" fill="none" stroke="#2c3356" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Standing/Walking legs -->
+          <g id="miguelWalkLegs">
+            <path d="M-8 30 L-12 60" stroke="#2c3356" stroke-width="12" stroke-linecap="round" />
+            <path d="M8 30 L12 60" stroke="#2c3356" stroke-width="12" stroke-linecap="round" />
+          </g>
+          <!-- Seated legs -->
+          <g id="miguelSitLegs" style="opacity:0; transition: opacity 0.8s ease;">
+            <path d="M-6 28 L34 44 L54 44" fill="none" stroke="#2c3356" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
           <path d="M-20 -18 Q0 -26 22 -16 L18 32 L-18 32 Z" fill="#4f6d9a" stroke="#1b1829" stroke-width="3" />
           <path d="M16 -8 L44 10" fill="none" stroke="#f2cbb6" stroke-width="9" stroke-linecap="round" />
           <circle cx="0" cy="-42" r="24" fill="#f2cbb6" stroke="#1b1829" stroke-width="3" />
-          <path d="M-25 -46 C-25 -76, 25 -76, 25 -46 C15 -56, -8 -55, -25 -46 Z" fill="#231d2c" />
+          <path d="M-25 -46 C-25 -76, 25 -76, 25 -46 C15 -56, -8 -55, -25 -46 Z" class="hair-miguel" />
           <circle cx="-6" cy="-43" r="2.6" fill="#1b1829" />
           <circle cx="10" cy="-43" r="2.6" fill="#1b1829" />
+          <!-- Elder glasses -->
+          <g class="elder-details" fill="none" stroke="#3b3545" stroke-width="2">
+            <circle cx="-6" cy="-43" r="6" />
+            <circle cx="10" cy="-43" r="6" />
+            <line x1="0" y1="-43" x2="4" y2="-43" />
+            <path d="M-18 14 Q0 28 18 14" stroke="#d8d6df" stroke-width="8" stroke-linecap="round" />
+          </g>
           <path d="M-2 -33 Q4 -29 9 -33" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
         </g>
         <g transform="translate(-4, 72)">
@@ -177,18 +293,27 @@
         </g>
       </g>
 
-      <g transform="translate(505, 426)">
+      <!-- Michaella (sitting on the hill) -->
+      <g id="michaPos" transform="translate(505, 426)">
         <g class="idle-sway-alt">
           <path d="M6 28 L-32 45 L-52 45" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M-18 -16 Q0 -25 18 -16 L28 34 L-28 34 Z" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-          <ellipse cx="-16" cy="-76" rx="8" ry="20" transform="rotate(-10 -16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-          <ellipse cx="16" cy="-76" rx="8" ry="20" transform="rotate(10 16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-          <circle cx="0" cy="-42" r="26" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+          <ellipse cx="-16" cy="-76" rx="8" ry="20" transform="rotate(-10 -16 -76)" class="hood-michaella" stroke="#1b1829" stroke-width="3" />
+          <ellipse cx="16" cy="-76" rx="8" ry="20" transform="rotate(10 16 -76)" class="hood-michaella" stroke="#1b1829" stroke-width="3" />
+          <circle cx="0" cy="-42" r="26" class="hood-michaella" stroke="#1b1829" stroke-width="3" />
           <circle cx="0" cy="-40" r="19" fill="#f7d6c6" stroke="#1b1829" stroke-width="2.5" />
           <circle cx="19" cy="-58" r="6" fill="#fff3b0" stroke="#1b1829" stroke-width="2" />
           <circle cx="-10" cy="-41" r="2.6" fill="#1b1829" />
           <circle cx="6" cy="-41" r="2.6" fill="#1b1829" />
           <ellipse cx="-14" cy="-35" rx="4" ry="2.2" fill="#ff8fab" opacity="0.65" />
+          <!-- Elder silver tuft, glasses & cozy shawl -->
+          <g class="elder-details">
+            <path d="M-16 -53 Q-4 -60 8 -52" fill="none" stroke="#e4e5ed" stroke-width="5" stroke-linecap="round" />
+            <circle cx="-10" cy="-41" r="5.5" fill="none" stroke="#3b3545" stroke-width="1.8" />
+            <circle cx="6" cy="-41" r="5.5" fill="none" stroke="#3b3545" stroke-width="1.8" />
+            <line x1="-4.5" y1="-41" x2="0.5" y2="-41" stroke="#3b3545" stroke-width="1.8" />
+            <path d="M-20 8 Q0 24 20 8" fill="none" stroke="#f3e6e8" stroke-width="9" stroke-linecap="round" />
+          </g>
           <path d="M-8 -31 Q-2 -27 3 -31" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
         </g>
         <g transform="translate(8, 70)">
@@ -197,16 +322,19 @@
         </g>
       </g>
     </svg>
+
+    <button type="button" id="openLetterBtn" onclick="openLetter()">Open Your Letter</button>
   </main>
 
+  <!-- Letter Modal -->
   <article id="letterModal" class="letter-backdrop" onclick="if(event.target===this)closeLetter()">
     <div class="letter-sheet">
       <button type="button" class="close-btn" onclick="closeLetter()">Close</button>
-      <p style="margin:0 0 4px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8b5a76;">Under Every Constellation</p>
+      <p style="margin:0 0 4px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8b5a76;">October 24 &amp; Always</p>
       <h2 style="margin:0 0 16px;font-size:26px;">For Michaella,</h2>
-      <p style="line-height:1.72;">Even miles apart, you are the brightest star I look for when the sky gets quiet.</p>
-      <p style="line-height:1.72;">Sitting here in my thoughts with you, watching every line connect like our story, I just want you to know how deeply I cherish you.</p>
-      <p style="margin-top:18px;font-weight:700;text-align:right;">— Miguel</p>
+      <p>Even miles apart, you are the brightest star I look for when the sky gets quiet. I still remember how softly you talked about the constellations on October 24—every story, every detail, and the way my whole world felt calmer just listening to you.</p>
+      <p>Thank you for saying yes, for choosing me, and for staying beside me through every season. No matter how heavy the rain gets or how cold the nights turn, I want to keep coming back to this exact spot with you—even when our hair turns silver—just to watch the stars together.</p>
+      <p style="margin-top:18px;font-weight:700;text-align:right;">Always yours,<br>Miguel</p>
     </div>
   </article>
 
@@ -217,17 +345,31 @@
       [[635,92],[692,74],[748,108],[786,162],[726,186],[682,144]],
       [[335,76],[405,58],[450,96],[495,58],[565,76]]
     ];
+    let timers = [];
+
+    function clearStoryTimers() {
+      timers.forEach((t) => clearTimeout(t));
+      timers = [];
+    }
+    function schedule(fn, ms) {
+      timers.push(setTimeout(fn, ms));
+    }
+
+    function setSeasonClass(season) {
+      document.body.classList.remove("season-rain", "season-autumn", "season-winter");
+      if (season) document.body.classList.add(season);
+    }
 
     function tryUnlock() {
       const val = document.getElementById("passInput").value.replace(/\s+/g, "");
       if (val === PASS) {
         document.getElementById("lockScreen").style.display = "none";
         document.getElementById("skyScreen").style.display = "block";
-        drawSky();
         const audio = document.getElementById("bgMusic");
         audio.play().then(() => {
           document.getElementById("audioBtn").textContent = "Pause Paraluman";
         }).catch(() => {});
+        startStory();
       } else {
         document.getElementById("passError").textContent = "Not quite—try our birthday.";
       }
@@ -239,7 +381,8 @@
     });
 
     function pickTheme(cls, btn) {
-      document.body.className = cls;
+      const seasons = [...document.body.classList].filter((c) => c.startsWith("season-"));
+      document.body.className = [cls, ...seasons].filter(Boolean).join(" ");
       document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
       btn.classList.add("active");
     }
@@ -251,14 +394,28 @@
       else { audio.pause(); btn.textContent = "Play Paraluman"; }
     }
 
-    function drawSky() {
+    function setNarrative(tag, text) {
+      const box = document.getElementById("narrativeBox");
+      box.classList.remove("show");
+      setTimeout(() => {
+        document.getElementById("seasonTag").textContent = tag;
+        document.getElementById("narrativeText").textContent = text;
+        box.classList.add("show");
+      }, 300);
+    }
+
+    function buildScenery() {
       const stars = document.getElementById("starField");
       const lines = document.getElementById("constellationLines");
       const nodes = document.getElementById("constellationNodes");
       const grass = document.getElementById("grassTufts");
+      const rain = document.getElementById("rainLayer");
+      const leaves = document.getElementById("leafLayer");
+      const snow = document.getElementById("snowLayer");
       stars.innerHTML = lines.innerHTML = nodes.innerHTML = grass.innerHTML = "";
+      rain.innerHTML = leaves.innerHTML = snow.innerHTML = "";
 
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 110; i++) {
         const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         c.setAttribute("cx", (Math.random() * 900).toFixed(1));
         c.setAttribute("cy", (Math.random() * 340).toFixed(1));
@@ -278,10 +435,10 @@
           l.setAttribute("x2", x2); l.setAttribute("y2", y2);
           l.setAttribute("stroke", "#fff3cc"); l.setAttribute("stroke-width", "2.2");
           l.setAttribute("stroke-dasharray", len); l.setAttribute("stroke-dashoffset", len);
-          l.style.transition = "stroke-dashoffset 0.7s ease";
+          l.style.transition = "stroke-dashoffset 0.8s ease";
           lines.appendChild(l);
-          setTimeout(() => { l.setAttribute("stroke-dashoffset", "0"); }, delay);
-          delay += 220;
+          schedule(() => { l.setAttribute("stroke-dashoffset", "0"); }, delay);
+          delay += 260;
         }
         pts.forEach(([cx,cy]) => {
           const n = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -291,13 +448,154 @@
         });
       });
 
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 40; i++) {
         const x = 40 + Math.random() * 820, y = 415 + Math.random() * 110, h = 10 + Math.random() * 14;
         const b = document.createElementNS("http://www.w3.org/2000/svg", "path");
         b.setAttribute("d", `M${x} ${y} Q${x-5} ${y-h*0.6} ${x-2} ${y-h}`);
         b.setAttribute("fill", "none"); b.setAttribute("stroke", "var(--accent)"); b.setAttribute("opacity", "0.35");
         grass.appendChild(b);
       }
+
+      // Moving rain streaks
+      for (let i = 0; i < 65; i++) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "rain-drop");
+        g.style.animationDelay = `${(-Math.random() * 1.2).toFixed(2)}s`;
+        g.style.animationDuration = `${(0.65 + Math.random() * 0.45).toFixed(2)}s`;
+        const x = Math.random() * 960, y = Math.random() * 360;
+        const r = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        r.setAttribute("x1", x); r.setAttribute("y1", y);
+        r.setAttribute("x2", x - 9); r.setAttribute("y2", y + 30);
+        r.setAttribute("stroke", "#b7d8ff"); r.setAttribute("stroke-width", "1.6");
+        r.setAttribute("opacity", "0.62");
+        g.appendChild(r);
+        rain.appendChild(g);
+      }
+
+      // Drifting autumn leaves
+      for (let i = 0; i < 34; i++) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "leaf-piece");
+        g.style.animationDelay = `${(-Math.random() * 5.5).toFixed(2)}s`;
+        g.style.animationDuration = `${(4.5 + Math.random() * 3).toFixed(2)}s`;
+        const x = Math.random() * 900, y = Math.random() * 260;
+        const lf = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        lf.setAttribute("cx", x); lf.setAttribute("cy", y);
+        lf.setAttribute("rx", "7.5"); lf.setAttribute("ry", "3.8");
+        lf.setAttribute("fill", i % 3 === 0 ? "#f4a261" : i % 3 === 1 ? "#e76f51" : "#e9c46a");
+        lf.setAttribute("opacity", "0.88");
+        g.appendChild(lf);
+        leaves.appendChild(g);
+      }
+
+      // Falling winter snow
+      for (let i = 0; i < 75; i++) {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "snow-flake");
+        g.style.animationDelay = `${(-Math.random() * 6.5).toFixed(2)}s`;
+        g.style.animationDuration = `${(5 + Math.random() * 3.5).toFixed(2)}s`;
+        const s = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        s.setAttribute("cx", (Math.random() * 900).toFixed(1));
+        s.setAttribute("cy", (Math.random() * 260).toFixed(1));
+        s.setAttribute("r", (Math.random() * 2.8 + 1.3).toFixed(1));
+        s.setAttribute("fill", "#f4f9ff");
+        s.setAttribute("opacity", "0.82");
+        g.appendChild(s);
+        snow.appendChild(g);
+      }
+    }
+
+    function startStory() {
+      clearStoryTimers();
+      const svg = document.getElementById("sceneSvg");
+      const miguel = document.getElementById("miguelPos");
+      const walkLegs = document.getElementById("miguelWalkLegs");
+      const sitLegs = document.getElementById("miguelSitLegs");
+      const bMicha = document.getElementById("bubbleMicha");
+      const bMiguel = document.getElementById("bubbleMiguel");
+      const box = document.getElementById("narrativeBox");
+      const openBtn = document.getElementById("openLetterBtn");
+
+      // Reset everything
+      svg.classList.remove("is-elder");
+      setSeasonClass("");
+      document.getElementById("rainLayer").classList.remove("show");
+      document.getElementById("leafLayer").classList.remove("show");
+      document.getElementById("snowLayer").classList.remove("show");
+      bMicha.classList.remove("show");
+      bMiguel.classList.remove("show");
+      box.classList.remove("show");
+      openBtn.classList.remove("show");
+      miguel.style.transition = "none";
+      miguel.setAttribute("transform", "translate(120, 424)");
+      walkLegs.style.opacity = "1";
+      sitLegs.style.opacity = "0";
+
+      buildScenery();
+
+      // 1) Michaella asks
+      schedule(() => { bMicha.classList.add("show"); }, 800);
+
+      // 2) Miguel replies
+      schedule(() => { bMiguel.classList.add("show"); }, 3400);
+
+      // 3) Miguel walks over and sits down
+      schedule(() => {
+        bMicha.classList.remove("show");
+        bMiguel.classList.remove("show");
+        miguel.style.transition = "transform 4.6s cubic-bezier(0.22, 1, 0.36, 1)";
+        miguel.setAttribute("transform", "translate(385, 424)");
+      }, 6200);
+
+      schedule(() => {
+        walkLegs.style.opacity = "0";
+        sitLegs.style.opacity = "1";
+      }, 10600);
+
+      // 4) Long October 24 Narrative
+      schedule(() => {
+        setNarrative(
+          "October 24",
+          "On October 24, you told me about the constellations—tracing invisible lines between distant lights as if the sky had been keeping secrets just for us. I sat there listening to every word, watching how bright your eyes looked when you talked about the stars. Somewhere between your laughter and the quiet glow of the night, I realized I didn't just want to learn the sky from you—I wanted to share every night beneath it with you. And when you finally said yes, it felt like every scattered star above us found its place and connected into our story."
+        );
+      }, 12200);
+
+      // 5) Same spot promise
+      schedule(() => {
+        setNarrative(
+          "Our Spot",
+          "We promised we will sit right here in this exact same spot—the quiet patch of grass where we became official, where you became officially mine. Even if time rushes past us, even if the sky hides behind clouds or the nights turn heavy, this hill will always be where my heart comes home to you."
+        );
+      }, 25000);
+
+      // 6) Seasons pass & they grow old together
+      schedule(() => {
+        setSeasonClass("season-rain");
+        document.getElementById("rainLayer").classList.add("show");
+        setNarrative("Through the Rain", "Even when the storms roll in and the stars disappear for a while, we stay.");
+      }, 34500);
+
+      schedule(() => {
+        document.getElementById("rainLayer").classList.remove("show");
+        setSeasonClass("season-autumn");
+        document.getElementById("leafLayer").classList.add("show");
+        svg.classList.add("is-elder");
+        setNarrative("Through Every Season", "Years turn to silver, autumn leaves drift past, and we still sit side by side.");
+      }, 41500);
+
+      schedule(() => {
+        document.getElementById("leafLayer").classList.remove("show");
+        setSeasonClass("season-winter");
+        document.getElementById("snowLayer").classList.add("show");
+        setNarrative("Always Watching", "No matter how hard the season gets, we'll still be right here—waiting to see the constellations again.");
+      }, 48500);
+
+      // 7) Show button to open letter
+      schedule(() => {
+        document.getElementById("snowLayer").classList.remove("show");
+        setSeasonClass("");
+        openBtn.classList.add("show");
+      }, 55500);
     }
 
     function openLetter() { document.getElementById("letterModal").classList.add("open"); }
