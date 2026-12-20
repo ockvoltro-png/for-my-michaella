@@ -5,10 +5,15 @@ const GROUPS = [
   [[335, 76], [405, 58], [450, 96], [495, 58], [565, 76]]
 ];
 let timers = [];
+let typingInterval = null;
 
 function clearStoryTimers() {
   timers.forEach((t) => clearTimeout(t));
   timers = [];
+  if (typingInterval) {
+    clearInterval(typingInterval);
+    typingInterval = null;
+  }
 }
 
 function schedule(fn, ms) {
@@ -59,14 +64,48 @@ function toggleAudio() {
   }
 }
 
-function setNarrative(tag, text) {
+// Typewriter helper timed so typing finishes smoothly within `durationMs`
+function setNarrative(tag, text, durationMs = 7500) {
+  if (typingInterval) {
+    clearInterval(typingInterval);
+    typingInterval = null;
+  }
+
   const box = document.getElementById("narrativeBox");
+  const tagEl = document.getElementById("seasonTag");
+  const textEl = document.getElementById("narrativeText");
+  const caretEl = document.getElementById("typingCaret");
+
   box.classList.remove("show");
-  setTimeout(() => {
-    document.getElementById("seasonTag").textContent = tag;
-    document.getElementById("narrativeText").textContent = text;
+  caretEl.classList.remove("done");
+
+  schedule(() => {
+    tagEl.textContent = tag;
+    textEl.textContent = "";
     box.classList.add("show");
-  }, 300);
+
+    const totalChars = text.length;
+    if (totalChars === 0) {
+      caretEl.classList.add("done");
+      return;
+    }
+
+    // Reserve ~1.2s at the end so the full typed line stays readable before fading
+    const typingBudget = Math.max(900, durationMs - 1500);
+    const stepMs = Math.max(16, Math.floor(typingBudget / totalChars));
+    const charsPerTick = Math.max(1, Math.ceil(totalChars / (typingBudget / stepMs)));
+
+    let idx = 0;
+    typingInterval = setInterval(() => {
+      idx = Math.min(totalChars, idx + charsPerTick);
+      textEl.textContent = text.slice(0, idx);
+      if (idx >= totalChars) {
+        clearInterval(typingInterval);
+        typingInterval = null;
+        caretEl.classList.add("done");
+      }
+    }, stepMs);
+  }, 260);
 }
 
 function buildScenery() {
@@ -178,17 +217,21 @@ function startStory() {
   const sitImg = document.getElementById("miguelSitImg");
   const bMicha = document.getElementById("bubbleMicha");
   const bMiguel = document.getElementById("bubbleMiguel");
+  const bYesMiguel = document.getElementById("bubbleYesMiguel");
+  const bYesMicha = document.getElementById("bubbleYesMicha");
   const box = document.getElementById("narrativeBox");
   const openBtn = document.getElementById("openLetterBtn");
 
   // Reset everything
-  svg.classList.remove("is-elder");
+  svg.classList.remove("is-elder", "is-couple-winter", "is-couple-close");
   setSeasonClass("");
   document.getElementById("rainLayer").classList.remove("show");
   document.getElementById("leafLayer").classList.remove("show");
   document.getElementById("snowLayer").classList.remove("show");
   bMicha.classList.remove("show");
   bMiguel.classList.remove("show");
+  bYesMiguel.classList.remove("show");
+  bYesMicha.classList.remove("show");
   box.classList.remove("show");
   openBtn.classList.remove("show");
   miguel.style.transition = "none";
@@ -217,50 +260,75 @@ function startStory() {
     sitImg.style.opacity = "1";
   }, 10600);
 
-  // 4) Long October 24 Narrative
+  // 4) Longer October 24 Narrative (12200ms -> 27000ms = 14800ms window)
   schedule(() => {
     setNarrative(
       "October 24",
-      "On October 24, you told me about the constellations—tracing invisible lines between distant lights as if the sky had been keeping secrets just for us. I sat there listening to every word, watching how bright your eyes looked when you talked about the stars. Somewhere between your laughter and the quiet glow of the night, I realized I didn't just want to learn the sky from you—I wanted to share every night beneath it with you. And when you finally said yes, it felt like every scattered star above us found its place and connected into our story."
+      "On October 24, you told me about the constellations—tracing invisible lines between distant lights as if the sky had been keeping secrets just for us. I sat there listening to every word, watching how bright your eyes looked when you talked about the stars and how calmly you named every shape above us. Somewhere between your soft laughter, the cool night breeze, and the quiet glow of the stars, I realized I didn't just want to learn the sky from you—I wanted to share every night beneath it with you, side by side, for as long as the stars keep shining.",
+      14500
     );
   }, 12200);
 
-  // 5) Same spot promise
+  // 5) Conversation when she said "Yes" (27000ms -> 37000ms = 10000ms window)
   schedule(() => {
     setNarrative(
-      "Our Spot",
-      "We promised we will sit right here in this exact same spot—the quiet patch of grass where we became official, where you became officially mine. Even if time rushes past us, even if the sky hides behind clouds or the nights turn heavy, this hill will always be where my heart comes home to you."
+      "When You Said Yes",
+      "Right there under the stars, my heart was racing louder than the night itself—and when your answer came, every scattered light above us felt like it finally connected into ours.",
+      9500
     );
-  }, 25000);
+    bYesMiguel.classList.add("show");
+  }, 27000);
 
-  // 6) Seasons pass & they grow old together
+  schedule(() => {
+    bYesMicha.classList.add("show");
+  }, 29800);
+
+  // 6) Same spot promise (37000ms -> 46000ms = 9000ms window)
+  schedule(() => {
+    bYesMiguel.classList.remove("show");
+    bYesMicha.classList.remove("show");
+    setNarrative(
+      "Our Spot",
+      "We promised we will sit right here in this exact same spot—the quiet patch of grass where we became official, where you became officially mine. Even if time rushes past us, this hill will always be where my heart comes home to you.",
+      8800
+    );
+  }, 37000);
+
+  // 7) Rainy season (constellations fade out) (46000ms -> 54000ms = 8000ms window)
   schedule(() => {
     setSeasonClass("season-rain");
     document.getElementById("rainLayer").classList.add("show");
-    setNarrative("Through the Rain", "Even when the storms roll in and the stars disappear for a while, we stay.");
-  }, 34500);
+    setNarrative("Through the Rain", "Even when heavhttps://github.com/ockvoltro-png/for-my-michaella/edit/main/script.jsy rain clouds cover the constellations and the sky turns dim, we stay.", 7800);
+  }, 46000);
 
+  // 8) Autumn season (constellations stay hidden, elder sprites appear) (54000ms -> 62000ms = 8000ms window)
   schedule(() => {
     document.getElementById("rainLayer").classList.remove("show");
     setSeasonClass("season-autumn");
     document.getElementById("leafLayer").classList.add("show");
     svg.classList.add("is-elder");
-    setNarrative("Through Every Season", "Years turn to silver, autumn leaves drift past, and we still sit side by side.");
-  }, 41500);
+    setNarrative("Through Every Season", "Years turn to silver, autumn leaves drift past, and we still sit side by side.", 7800);
+  }, 54000);
 
+  // 9) Winter season (constellations stay hidden, elder couple hugging in coat & scarf) (62000ms -> 70000ms = 8000ms window)
   schedule(() => {
     document.getElementById("leafLayer").classList.remove("show");
     setSeasonClass("season-winter");
     document.getElementById("snowLayer").classList.add("show");
-    setNarrative("Always Watching", "No matter how hard the season gets, we'll still be right here—waiting to see the constellations again.");
-  }, 48500);
+    svg.classList.remove("is-elder");
+    svg.classList.add("is-couple-winter");
+    setNarrative("Always Watching", "No matter how cold the winter gets, we'll hold each other close—waiting for the sky to clear again.", 7800);
+  }, 62000);
 
-  // 7) Show button to open letter
+  // 10) Normal season returns (constellations reappear, elder couple leaning on shoulder & holding hands)
   schedule(() => {
     document.getElementById("snowLayer").classList.remove("show");
     setSeasonClass("");
+    svg.classList.remove("is-couple-winter");
+    svg.classList.add("is-couple-close");
+    setNarrative("Back to Our Sky", "When the clouds part and normal days return, the constellations shine again—and we're still right here, hand in hand.", 8000);
     openBtn.classList.add("show");
-  }, 55500);
+  }, 70000);
 }
 
 function openLetter() { document.getElementById("letterModal").classList.add("open"); }
