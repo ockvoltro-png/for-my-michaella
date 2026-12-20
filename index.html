@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miguel &amp; Michaella — Constellations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-mymelody">
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="paraluman.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Password Gate -->
+  <section id="lockScreen" class="screen active">
+    <div class="glass-card">
+      <p class="eyebrow">Private Sky</p>
+      <h1>Miguel &amp; Michaella</h1>
+      <p class="sub">Enter our passkey to step onto the hill.</p>
+      <p class="hint">Hint: our birthday</p>
+      <input type="password" id="passInput" placeholder="Passkey..." autocomplete="off">
+      <button id="unlockBtn" type="button">Enter</button>
+      <p id="passError" class="error"></p>
+    </div>
+  </section>
+
+  <!-- Main Constellation Scene -->
+  <main id="skyScreen" class="screen">
+    <header class="hud">
+      <div class="theme-switcher" aria-label="Theme presets">
+        <button type="button" class="chip active" data-theme="theme-mymelody">Melody Rose</button>
+        <button type="button" class="chip" data-theme="theme-kuromi">Kuromi Dusk</button>
+        <button type="button" class="chip" data-theme="theme-cinnamoroll">Cinnamoroll Sky</button>
+      </div>
+      <div class="hud-actions">
+        <button type="button" id="audioBtn" class="ghost-btn">Play Paraluman</button>
+        <button type="button" id="replayBtn" class="ghost-btn">Replay Sky</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <svg id="constellationSvg" viewBox="0 0 900 540" class="sky-svg" role="img" aria-label="Miguel and Michaella sitting on grass watching constellations">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--sky-top)" />
+            <stop offset="65%" stop-color="var(--sky-mid)" />
+            <stop offset="100%" stop-color="var(--sky-low)" />
+          </linearGradient>
+          <linearGradient id="grassBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--grass-back)" />
+            <stop offset="100%" stop-color="var(--grass-deep)" />
+          </linearGradient>
+          <linearGradient id="grassFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--grass-front)" />
+            <stop offset="100%" stop-color="var(--grass-deep)" />
+          </linearGradient>
+          <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+          </radialGradient>
+          <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Sky -->
+        <rect x="0" y="0" width="900" height="540" fill="url(#skyGrad)" />
+        <g id="starField"></g>
+
+        <!-- Shooting star streak -->
+        <line id="shootingStar" x1="120" y1="70" x2="210" y2="115" stroke="#fff7d6" stroke-width="3" stroke-linecap="round" opacity="0" />
+
+        <!-- Constellations (drawn dynamically in JS) -->
+        <g id="constellationLines" filter="url(#softGlow)"></g>
+        <g id="constellationNodes"></g>
+
+        <!-- Distant hills & grass -->
+        <path d="M0 375 Q240 315 510 368 T900 355 L900 540 L0 540 Z" fill="url(#grassBack)" />
+        <path d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
+        <g id="grassTufts"></g>
+
+        <!-- Interactive Star-Lantern Trigger to open letter -->
+        <g id="letterTrigger" class="trigger-orb" transform="translate(450, 215)" tabindex="0" role="button" aria-label="Open love letter">
+          <circle r="38" fill="url(#orbGlow)" class="orb-pulse" />
+          <circle r="13" fill="#fff9e6" stroke="var(--accent)" stroke-width="3" />
+          <polygon points="0,-7 2,-2 7,0 2,2 0,7 -2,2 -7,0 -2,-2" fill="var(--accent)" />
+          <text y="58" text-anchor="middle" class="trigger-label">Tap the star to unfold</text>
+        </g>
+
+        <!-- Miguel (left, sitting on grass) -->
+        <g id="miguel" transform="translate(385, 424)">
+          <g class="idle-sway">
+            <path d="M-6 28 L34 44 L54 44" fill="none" stroke="#2c3356" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-20 -18 Q0 -26 22 -16 L18 32 L-18 32 Z" fill="#4f6d9a" stroke="#1b1829" stroke-width="3" />
+            <path d="M16 -8 L44 10" fill="none" stroke="#f2cbb6" stroke-width="9" stroke-linecap="round" />
+            <circle cx="0" cy="-42" r="24" fill="#f2cbb6" stroke="#1b1829" stroke-width="3" />
+            <path d="M-25 -46 C-25 -76, 25 -76, 25 -46 C15 -56, -8 -55, -25 -46 Z" fill="#231d2c" />
+            <circle cx="-6" cy="-43" r="2.6" fill="#1b1829" />
+            <circle cx="10" cy="-43" r="2.6" fill="#1b1829" />
+            <path d="M-2 -33 Q4 -29 9 -33" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <g transform="translate(-4, 72)">
+            <rect x="-46" y="-15" width="92" height="26" rx="13" class="name-pill" />
+            <text y="3" text-anchor="middle" class="name-text">Miguel</text>
+          </g>
+        </g>
+
+        <!-- Michaella (right, sitting on grass with themed hood/ears) -->
+        <g id="michaella" transform="translate(505, 426)">
+          <g class="idle-sway-alt">
+            <path d="M6 28 L-32 45 L-52 45" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-18 -16 Q0 -25 18 -16 L28 34 L-28 34 Z" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+            <ellipse cx="-16" cy="-76" rx="8" ry="20" transform="rotate(-10 -16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+            <ellipse cx="16" cy="-76" rx="8" ry="20" transform="rotate(10 16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+            <circle cx="0" cy="-42" r="26" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+            <circle cx="0" cy="-40" r="19" fill="#f7d6c6" stroke="#1b1829" stroke-width="2.5" />
+            <circle cx="19" cy="-58" r="6" fill="#fff3b0" stroke="#1b1829" stroke-width="2" />
+            <circle cx="-10" cy="-41" r="2.6" fill="#1b1829" />
+            <circle cx="6" cy="-41" r="2.6" fill="#1b1829" />
+            <ellipse cx="-14" cy="-35" rx="4" ry="2.2" fill="#ff8fab" opacity="0.65" />
+            <path d="M-8 -31 Q-2 -27 3 -31" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <g transform="translate(8, 70)">
+            <rect x="-56" y="-15" width="112" height="26" rx="13" class="name-pill" />
+            <text y="3" text-anchor="middle" class="name-text">Michaella</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Unfolding Letter Sheet -->
+    <article id="letterModal" class="letter-backdrop" aria-hidden="true">
+      <div class="letter-sheet">
+        <button type="button" id="closeLetter" class="close-btn" aria-label="Close letter">Close</button>
+        <p class="letter-kicker">Under Every Constellation</p>
+        <h2>For Michaella,</h2>
+        <div id="letterContent" class="letter-body">
+          <p>Even miles apart, you are the brightest star I look for when the sky gets quiet.</p>
+          <p>Sitting here in my thoughts with you, watching every line connect like our story, I just want you to know how deeply I cherish you—your laugh, your patience, and the way you make ordinary days feel warm.</p>
+          <p>Keep shining, my love. Wherever the night takes us, I’m always right beside
