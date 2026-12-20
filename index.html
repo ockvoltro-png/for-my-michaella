@@ -38,7 +38,7 @@
 
     <div id="narrativeBox">
       <span id="seasonTag"></span>
-      <span id="narrativeText"></span>
+      <span id="narrativeText"></span><span id="typingCaret" class="typing-caret"></span>
     </div>
 
     <svg id="sceneSvg" viewBox="0 0 900 540" class="sky-svg">
@@ -60,8 +60,10 @@
 
       <rect x="0" y="0" width="900" height="540" fill="url(#skyGrad)" />
       <g id="starField"></g>
-      <g id="constellationLines"></g>
-      <g id="constellationNodes"></g>
+      <g id="constellationGroup">
+        <g id="constellationLines"></g>
+        <g id="constellationNodes"></g>
+      </g>
 
       <!-- Weather / Season overlays -->
       <g id="rainLayer" class="season-layer"></g>
@@ -73,7 +75,7 @@
       <path id="hillFront" class="hill-shape" d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
       <g id="grassTufts"></g>
 
-      <!-- White Speech Bubble: Michaella -->
+      <!-- White Speech Bubble: Michaella (Intro) -->
       <g id="bubbleMicha" class="bubble-group" transform="translate(530, 232)">
         <rect x="-135" y="0" width="270" height="52" rx="18" class="bubble-rect" />
         <polygon points="0,52 14,52 4,66" class="bubble-rect" />
@@ -81,11 +83,25 @@
         <text x="0" y="41" text-anchor="middle" class="bubble-text">watch the constellations?</text>
       </g>
 
-      <!-- White Speech Bubble: Miguel -->
+      <!-- White Speech Bubble: Miguel (Intro) -->
       <g id="bubbleMiguel" class="bubble-group" transform="translate(155, 252)">
         <rect x="-110" y="0" width="220" height="44" rx="18" class="bubble-rect" />
         <polygon points="-20,44 -6,44 -16,58" class="bubble-rect" />
         <text x="0" y="27" text-anchor="middle" class="bubble-text">alright, on my way ganda!</text>
+      </g>
+
+      <!-- Yes Scene Speech Bubbles -->
+      <g id="bubbleYesMiguel" class="bubble-group" transform="translate(365, 224)">
+        <rect x="-155" y="0" width="310" height="52" rx="18" class="bubble-rect" />
+        <polygon points="0,52 14,52 4,66" class="bubble-rect" />
+        <text x="0" y="23" text-anchor="middle" class="bubble-text">Can I be the one who gets to</text>
+        <text x="0" y="41" text-anchor="middle" class="bubble-text">stay beside you under this sky?</text>
+      </g>
+
+      <g id="bubbleYesMicha" class="bubble-group" transform="translate(545, 242)">
+        <rect x="-112" y="0" width="224" height="44" rx="18" class="bubble-rect" />
+        <polygon points="-14,44 0,44 -10,58" class="bubble-rect" />
+        <text x="0" y="27" text-anchor="middle" class="bubble-text">Yes, Miguel... always yes.</text>
       </g>
 
       <!-- Miguel (starts left at x=120, walks to x=370 and sits) -->
@@ -101,7 +117,7 @@
           <image id="miguelElderImg" class="char-sprite" href="miguel-elder.png"
                  x="-80" y="-118" width="160" height="182" preserveAspectRatio="xMidYMax meet" />
         </g>
-        <g transform="translate(0, 74)">
+        <g class="name-tag" transform="translate(0, 74)">
           <rect x="-46" y="-15" width="92" height="26" rx="13" class="name-pill" />
           <text y="3" text-anchor="middle" class="name-text">Miguel</text>
         </g>
@@ -117,9 +133,25 @@
           <image id="michaElderImg" class="char-sprite" href="michaella-elder.png"
                  x="-78" y="-116" width="156" height="176" preserveAspectRatio="xMidYMax meet" />
         </g>
-        <g transform="translate(0, 74)">
+        <g class="name-tag" transform="translate(0, 74)">
           <rect x="-56" y="-15" width="112" height="26" rx="13" class="name-pill" />
           <text y="3" text-anchor="middle" class="name-text">Michaella</text>
+        </g>
+      </g>
+
+      <!-- Combined Couple Pose (Elder Winter & Elder Close) -->
+      <g id="couplePos" transform="translate(448, 424)">
+        <g class="idle-sway">
+          <!-- 6) Winter Elder Couple (hugging, coat & scarf) -->
+          <image id="coupleWinterImg" class="char-sprite" href="couple-winter.png"
+                 x="-135" y="-138" width="270" height="205" preserveAspectRatio="xMidYMax meet" />
+          <!-- 7) Normal Season Elder Couple (leaning on shoulder, holding hands) -->
+          <image id="coupleCloseImg" class="char-sprite" href="couple-close.png"
+                 x="-135" y="-138" width="270" height="205" preserveAspectRatio="xMidYMax meet" />
+        </g>
+        <g class="couple-tag" transform="translate(0, 74)">
+          <rect x="-86" y="-15" width="172" height="26" rx="13" class="name-pill" />
+          <text y="3" text-anchor="middle" class="name-text">Miguel &amp; Michaella</text>
         </g>
       </g>
     </svg>
