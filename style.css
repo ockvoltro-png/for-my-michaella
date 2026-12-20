@@ -189,6 +189,18 @@ button:hover {
   font-weight: 700;
 }
 
+/* Constellations: visible on normal days, hidden during weather/season changes */
+#constellationGroup {
+  opacity: 1;
+  transition: opacity 1.4s ease;
+}
+
+body.season-rain #constellationGroup,
+body.season-autumn #constellationGroup,
+body.season-winter #constellationGroup {
+  opacity: 0;
+}
+
 /* Narrative Box at Top */
 #narrativeBox {
   position: fixed;
@@ -207,7 +219,7 @@ button:hover {
   line-height: 1.65;
   color: #fff8f0;
   opacity: 0;
-  transition: opacity 1.1s ease;
+  transition: opacity 0.8s ease;
   pointer-events: none;
 }
 
@@ -223,6 +235,25 @@ button:hover {
   text-transform: uppercase;
   color: var(--accent);
   font-weight: 700;
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--accent);
+  animation: caretBlink 0.75s steps(1) infinite;
+}
+
+.typing-caret.done {
+  display: none;
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 /* Speech Bubbles inside SVG */
@@ -273,7 +304,16 @@ button:hover {
   pointer-events: none;
 }
 
-#miguelSitImg, #miguelElderImg, #michaElderImg {
+.name-tag, .couple-tag {
+  transition: opacity 1s ease;
+}
+
+#miguelSitImg,
+#miguelElderImg,
+#michaElderImg,
+#coupleWinterImg,
+#coupleCloseImg,
+.couple-tag {
   opacity: 0;
 }
 
@@ -283,6 +323,27 @@ button:hover {
 .is-elder #miguelElderImg { opacity: 1 !important; }
 .is-elder #michaYoungImg { opacity: 0 !important; }
 .is-elder #michaElderImg { opacity: 1 !important; }
+
+/* When winter elder couple hugging image is active */
+.is-couple-winter .name-tag,
+.is-couple-winter #miguelElderImg,
+.is-couple-winter #michaElderImg,
+.is-couple-winter #miguelWalkImg,
+.is-couple-winter #miguelSitImg,
+.is-couple-winter #michaYoungImg { opacity: 0 !important; }
+.is-couple-winter #coupleWinterImg,
+.is-couple-winter .couple-tag { opacity: 1 !important; }
+
+/* When normal season returns (elder couple leaning & holding hands) */
+.is-couple-close .name-tag,
+.is-couple-close #miguelElderImg,
+.is-couple-close #michaElderImg,
+.is-couple-close #miguelWalkImg,
+.is-couple-close #miguelSitImg,
+.is-couple-close #michaYoungImg,
+.is-couple-close #coupleWinterImg { opacity: 0 !important; }
+.is-couple-close #coupleCloseImg,
+.is-couple-close .couple-tag { opacity: 1 !important; }
 
 .season-layer {
   opacity: 0;
