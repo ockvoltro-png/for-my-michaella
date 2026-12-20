@@ -1,65 +1,113 @@
 const SECRET_PASSWORD = "102420";
 
 const CONSTELLATIONS = [
-  {
-    points: [[135, 115], [185, 88], [240, 112], [278, 156], [218, 178], [185, 88]]
-  },
-  {
-    points: [[635, 92], [692, 74], [748, 108], [786, 162], [726, 186], [682, 144]]
-  },
-  {
-    points: [[335, 76], [405, 58], [450, 96], [495, 58], [565, 76]]
-  }
+  { points: [[135, 115], [185, 88], [240, 112], [278, 156], [218, 178], [185, 88]] },
+  { points: [[635, 92], [692, 74], [748, 108], [786, 162], [726, 186], [682, 144]] },
+  { points: [[335, 76], [405, 58], [450, 96], [495, 58], [565, 76]] }
 ];
-
-const passInput = document.getElementById("passInput");
-const unlockBtn = document.getElementById("unlockBtn");
-const passError = document.getElementById("passError");
-const lockScreen = document.getElementById("lockScreen");
-const skyScreen = document.getElementById("skyScreen");
-const bgMusic = document.getElementById("bgMusic");
-const audioBtn = document.getElementById("audioBtn");
-const replayBtn = document.getElementById("replayBtn");
-const letterTrigger = document.getElementById("letterTrigger");
-const letterModal = document.getElementById("letterModal");
-const closeLetter = document.getElementById("closeLetter");
 
 let drawnSegments = [];
 
+function getEls() {
+  return {
+    passInput: document.getElementById("passInput"),
+    passError: document.getElementById("passError"),
+    lockScreen: document.getElementById("lockScreen"),
+    skyScreen: document.getElementById("skyScreen"),
+    bgMusic: document.getElementById("bgMusic"),
+    audioBtn: document.getElementById("audioBtn"),
+    letterModal: document.getElementById("letterModal")
+  };
+}
+
 function unlock() {
-  if (passInput.value.trim() === SECRET_PASSWORD) {
+  const { passInput, passError, lockScreen, skyScreen, bgMusic, audioBtn } = getEls();
+  if (!passInput || !lockScreen || !skyScreen) return;
+
+  const entered = passInput.value.replace(/\s+/g, "");
+  if (entered === SECRET_PASSWORD) {
+    if (passError) passError.textContent = "";
     lockScreen.classList.remove("active");
+    lockScreen.style.display = "none";
     skyScreen.classList.add("active");
+    skyScreen.style.display = "flex";
+
     buildScene();
     playConstellationSequence();
-    bgMusic.play().then(() => {
-      audioBtn.textContent = "Pause Paraluman";
-    }).catch(() => {});
-  } else {
+
+    if (bgMusic) {
+      bgMusic.play().then(() => {
+        if (audioBtn) audioBtn.textContent = "Pause Paraluman";
+      }).catch(() => {});
+    }
+  } else if (passError) {
     passError.textContent = "Not quite—try our passkey again.";
   }
 }
 
-unlockBtn.addEventListener("click", unlock);
-passInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") unlock();
-});
+document.addEventListener("DOMContentLoaded", () => {
+  const { passInput, bgMusic, audioBtn, letterModal } = getEls();
+  const unlockBtn = document.getElementById("unlockBtn");
+  const replayBtn = document.getElementById("replayBtn");
+  const letterTrigger = document.getElementById("letterTrigger");
+  const closeLetter = document.getElementById("closeLetter");
 
-document.querySelectorAll(".chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    document.body.className = chip.dataset.theme;
-    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-    chip.classList.add("active");
+  if (unlockBtn) unlockBtn.addEventListener("click", unlock);
+  if (passInput) {
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+  }
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.body.className = chip.dataset.theme;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+    });
   });
-});
 
-audioBtn.addEventListener("click", () => {
-  if (bgMusic.paused) {
-    bgMusic.play();
-    audioBtn.textContent = "Pause Paraluman";
-  } else {
-    bgMusic.pause();
-    audioBtn.textContent = "Play Paraluman";
+  if (audioBtn && bgMusic) {
+    audioBtn.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+        audioBtn.textContent = "Pause Paraluman";
+      } else {
+        bgMusic.pause();
+        audioBtn.textContent = "Play Paraluman";
+      }
+    });
+  }
+
+  if (replayBtn) {
+    replayBtn.addEventListener("click", () => {
+      buildScene();
+      playConstellationSequence();
+    });
+  }
+
+  const openLetter = () => {
+    if (!letterModal) return;
+    letterModal.classList.add("open");
+    letterModal.setAttribute("aria-hidden", "false");
+  };
+  const hideLetter = () => {
+    if (!letterModal) return;
+    letterModal.classList.remove("open");
+    letterModal.setAttribute("aria-hidden", "true");
+  };
+
+  if (letterTrigger) {
+    letterTrigger.addEventListener("click", openLetter);
+    letterTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") openLetter();
+    });
+  }
+  if (closeLetter) closeLetter.addEventListener("click", hideLetter);
+  if (letterModal) {
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) hideLetter();
+    });
   }
 });
 
@@ -68,6 +116,7 @@ function buildScene() {
   const linesGroup = document.getElementById("constellationLines");
   const nodesGroup = document.getElementById("constellationNodes");
   const grassTufts = document.getElementById("grassTufts");
+  if (!starField || !linesGroup || !nodesGroup || !grassTufts) return;
 
   starField.innerHTML = "";
   linesGroup.innerHTML = "";
@@ -139,35 +188,14 @@ function playConstellationSequence() {
   });
 
   const streak = document.getElementById("shootingStar");
-  streak.animate(
-    [
-      { opacity: 0, transform: "translate(0,0)" },
-      { opacity: 1, offset: 0.25 },
-      { opacity: 0, transform: "translate(260px,130px)" }
-    ],
-    { duration: 1500, delay: 1400, easing: "ease-out" }
-  );
+  if (streak && streak.animate) {
+    streak.animate(
+      [
+        { opacity: 0, transform: "translate(0,0)" },
+        { opacity: 1, offset: 0.25 },
+        { opacity: 0, transform: "translate(260px,130px)" }
+      ],
+      { duration: 1500, delay: 1400, easing: "ease-out" }
+    );
+  }
 }
-
-replayBtn.addEventListener("click", () => {
-  buildScene();
-  playConstellationSequence();
-});
-
-function openLetter() {
-  letterModal.classList.add("open");
-  letterModal.setAttribute("aria-hidden", "false");
-}
-function hideLetter() {
-  letterModal.classList.remove("open");
-  letterModal.setAttribute("aria-hidden", "true");
-}
-
-letterTrigger.addEventListener("click", openLetter);
-letterTrigger.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") openLetter();
-});
-closeLetter.addEventListener("click", hideLetter);
-letterModal.addEventListener("click", (e) => {
-  if (e.target === letterModal) hideLetter();
-});
