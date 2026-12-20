@@ -4,16 +4,101 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Miguel &amp; Michaella — Constellations</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --accent: #ff7eb6;
+      --sky-top: #160c26;
+      --sky-mid: #3f1d4d;
+      --sky-low: #7a3b6a;
+      --grass-back: #204b44;
+      --grass-front: #2f705e;
+      --grass-deep: #0f2526;
+    }
+    body.theme-kuromi {
+      --accent: #b983ff;
+      --sky-top: #0b0814;
+      --sky-mid: #22163b;
+      --sky-low: #3d2761;
+      --grass-back: #192b3a;
+      --grass-front: #244354;
+      --grass-deep: #0b141e;
+    }
+    body.theme-cinnamoroll {
+      --accent: #6ec6ff;
+      --sky-top: #0d1d3a;
+      --sky-mid: #1f4573;
+      --sky-low: #4b7fb0;
+      --grass-back: #214e56;
+      --grass-front: #337574;
+      --grass-deep: #10262e;
+    }
+    html, body {
+      margin: 0; width: 100%; height: 100%;
+      background: var(--sky-top); color: #f8f3ff;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif; overflow: hidden;
+    }
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, var(--sky-mid), var(--sky-top) 70%);
+    }
+    .glass-card {
+      width: min(390px, 100%); padding: 32px 26px; border-radius: 24px;
+      background: rgba(24, 15, 36, 0.88); border: 1px solid rgba(255,255,255,0.2);
+      text-align: center;
+    }
+    .eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0; font-size: 26px; }
+    .sub { margin: 8px 0 10px; color: #d6cbe8; font-size: 14px; }
+    .hint { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.08em; color: var(--accent); }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 16px; margin-bottom: 12px;
+    }
+    button { cursor: pointer; border: none; border-radius: 999px; font-family: inherit; }
+    #unlockBtn { width: 100%; padding: 12px; background: var(--accent); color: #150d1d; font-weight: 700; font-size: 15px; }
+    .error { min-height: 20px; color: #ff9eb5; font-size: 13px; margin: 10px 0 0; }
+    #skyScreen { display: none; width: 100%; height: 100%; position: relative; }
+    .hud {
+      position: absolute; top: 14px; left: 14px; right: 14px; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+    }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip, .ghost-btn {
+      padding: 7px 13px; font-size: 12px; background: rgba(15,10,26,0.72);
+      color: #f3ecff; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .chip.active { background: var(--accent); color: #150d1d; font-weight: 700; }
+    .sky-svg { width: 100%; height: 100%; }
+    .name-pill { fill: rgba(16,11,27,0.82); stroke: var(--accent); stroke-width: 1.6; }
+    .name-text { fill: #fff7fb; font-size: 13px; font-weight: 700; }
+    .trigger-orb { cursor: pointer; }
+    .trigger-label { fill: #fff4dc; font-size: 13px; font-weight: 600; }
+    .orb-pulse { transform-box: fill-box; transform-origin: center; animation: pulseOrb 2.6s ease-in-out infinite; }
+    @keyframes pulseOrb { 0%,100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.16); opacity: 1; } }
+    .idle-sway { transform-origin: 0px 30px; animation: sway 4.2s ease-in-out infinite; }
+    .idle-sway-alt { transform-origin: 0px 30px; animation: sway 4.2s ease-in-out 0.7s infinite; }
+    @keyframes sway { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.8deg); } }
+    .letter-backdrop {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(8,5,16,0.7);
+    }
+    .letter-backdrop.open { display: flex; }
+    .letter-sheet {
+      position: relative; width: min(520px, 100%); max-height: 84vh; overflow-y: auto;
+      padding: 34px 30px; border-radius: 18px; background: #fbf4e6; color: #2a2129;
+      border-top: 6px solid var(--accent);
+    }
+    .close-btn { position: absolute; top: 16px; right: 16px; padding: 6px 14px; background: #2a2129; color: #fff; font-size: 12px; }
+  </style>
 </head>
-<body class="theme-mymelody">
+<body>
+  <audio id="bgMusic" loop preload="auto"><source src="paraluman.mp3" type="audio/mpeg"></audio>
 
-  <audio id="bgMusic" loop preload="auto">
-    <source src="paraluman.mp3" type="audio/mpeg">
-  </audio>
-
-  <!-- Password Gate -->
-  <section id="lockScreen" class="screen active">
+  <section id="lockScreen">
     <div class="glass-card">
       <p class="eyebrow">Private Sky</p>
       <h1>Miguel &amp; Michaella</h1>
@@ -25,122 +110,198 @@
     </div>
   </section>
 
-  <!-- Main Constellation Scene -->
-  <main id="skyScreen" class="screen">
+  <main id="skyScreen">
     <header class="hud">
-      <div class="theme-switcher" aria-label="Theme presets">
-        <button type="button" class="chip active" data-theme="theme-mymelody">Melody Rose</button>
-        <button type="button" class="chip" data-theme="theme-kuromi">Kuromi Dusk</button>
-        <button type="button" class="chip" data-theme="theme-cinnamoroll">Cinnamoroll Sky</button>
+      <div class="hud-group">
+        <button type="button" class="chip active" onclick="pickTheme('', this)">Melody Rose</button>
+        <button type="button" class="chip" onclick="pickTheme('theme-kuromi', this)">Kuromi Dusk</button>
+        <button type="button" class="chip" onclick="pickTheme('theme-cinnamoroll', this)">Cinnamoroll Sky</button>
       </div>
-      <div class="hud-actions">
-        <button type="button" id="audioBtn" class="ghost-btn">Play Paraluman</button>
-        <button type="button" id="replayBtn" class="ghost-btn">Replay Sky</button>
+      <div class="hud-group">
+        <button type="button" id="audioBtn" class="ghost-btn" onclick="toggleAudio()">Play Paraluman</button>
+        <button type="button" class="ghost-btn" onclick="drawSky()">Replay Sky</button>
       </div>
     </header>
 
-    <div class="stage-wrap">
-      <svg id="constellationSvg" viewBox="0 0 900 540" class="sky-svg" role="img" aria-label="Miguel and Michaella sitting on grass watching constellations">
-        <defs>
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--sky-top)" />
-            <stop offset="65%" stop-color="var(--sky-mid)" />
-            <stop offset="100%" stop-color="var(--sky-low)" />
-          </linearGradient>
-          <linearGradient id="grassBack" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--grass-back)" />
-            <stop offset="100%" stop-color="var(--grass-deep)" />
-          </linearGradient>
-          <linearGradient id="grassFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--grass-front)" />
-            <stop offset="100%" stop-color="var(--grass-deep)" />
-          </linearGradient>
-          <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-            <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
-          </radialGradient>
-          <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+    <svg viewBox="0 0 900 540" class="sky-svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--sky-top)" />
+          <stop offset="65%" stop-color="var(--sky-mid)" />
+          <stop offset="100%" stop-color="var(--sky-low)" />
+        </linearGradient>
+        <linearGradient id="grassBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--grass-back)" />
+          <stop offset="100%" stop-color="var(--grass-deep)" />
+        </linearGradient>
+        <linearGradient id="grassFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--grass-front)" />
+          <stop offset="100%" stop-color="var(--grass-deep)" />
+        </linearGradient>
+        <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="45%" stop-color="var(--accent)" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+        </radialGradient>
+      </defs>
 
-        <!-- Sky -->
-        <rect x="0" y="0" width="900" height="540" fill="url(#skyGrad)" />
-        <g id="starField"></g>
+      <rect x="0" y="0" width="900" height="540" fill="url(#skyGrad)" />
+      <g id="starField"></g>
+      <g id="constellationLines"></g>
+      <g id="constellationNodes"></g>
+      <path d="M0 375 Q240 315 510 368 T900 355 L900 540 L0 540 Z" fill="url(#grassBack)" />
+      <path d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
+      <g id="grassTufts"></g>
 
-        <!-- Shooting star streak -->
-        <line id="shootingStar" x1="120" y1="70" x2="210" y2="115" stroke="#fff7d6" stroke-width="3" stroke-linecap="round" opacity="0" />
+      <g class="trigger-orb" transform="translate(450, 215)" onclick="openLetter()">
+        <circle r="38" fill="url(#orbGlow)" class="orb-pulse" />
+        <circle r="13" fill="#fff9e6" stroke="var(--accent)" stroke-width="3" />
+        <polygon points="0,-7 2,-2 7,0 2,2 0,7 -2,2 -7,0 -2,-2" fill="var(--accent)" />
+        <text y="58" text-anchor="middle" class="trigger-label">Tap the star to unfold</text>
+      </g>
 
-        <!-- Constellations (drawn dynamically in JS) -->
-        <g id="constellationLines" filter="url(#softGlow)"></g>
-        <g id="constellationNodes"></g>
-
-        <!-- Distant hills & grass -->
-        <path d="M0 375 Q240 315 510 368 T900 355 L900 540 L0 540 Z" fill="url(#grassBack)" />
-        <path d="M0 412 Q310 368 600 410 T900 392 L900 540 L0 540 Z" fill="url(#grassFront)" />
-        <g id="grassTufts"></g>
-
-        <!-- Interactive Star-Lantern Trigger to open letter -->
-        <g id="letterTrigger" class="trigger-orb" transform="translate(450, 215)" tabindex="0" role="button" aria-label="Open love letter">
-          <circle r="38" fill="url(#orbGlow)" class="orb-pulse" />
-          <circle r="13" fill="#fff9e6" stroke="var(--accent)" stroke-width="3" />
-          <polygon points="0,-7 2,-2 7,0 2,2 0,7 -2,2 -7,0 -2,-2" fill="var(--accent)" />
-          <text y="58" text-anchor="middle" class="trigger-label">Tap the star to unfold</text>
+      <g transform="translate(385, 424)">
+        <g class="idle-sway">
+          <path d="M-6 28 L34 44 L54 44" fill="none" stroke="#2c3356" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-20 -18 Q0 -26 22 -16 L18 32 L-18 32 Z" fill="#4f6d9a" stroke="#1b1829" stroke-width="3" />
+          <path d="M16 -8 L44 10" fill="none" stroke="#f2cbb6" stroke-width="9" stroke-linecap="round" />
+          <circle cx="0" cy="-42" r="24" fill="#f2cbb6" stroke="#1b1829" stroke-width="3" />
+          <path d="M-25 -46 C-25 -76, 25 -76, 25 -46 C15 -56, -8 -55, -25 -46 Z" fill="#231d2c" />
+          <circle cx="-6" cy="-43" r="2.6" fill="#1b1829" />
+          <circle cx="10" cy="-43" r="2.6" fill="#1b1829" />
+          <path d="M-2 -33 Q4 -29 9 -33" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
         </g>
-
-        <!-- Miguel (left, sitting on grass) -->
-        <g id="miguel" transform="translate(385, 424)">
-          <g class="idle-sway">
-            <path d="M-6 28 L34 44 L54 44" fill="none" stroke="#2c3356" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M-20 -18 Q0 -26 22 -16 L18 32 L-18 32 Z" fill="#4f6d9a" stroke="#1b1829" stroke-width="3" />
-            <path d="M16 -8 L44 10" fill="none" stroke="#f2cbb6" stroke-width="9" stroke-linecap="round" />
-            <circle cx="0" cy="-42" r="24" fill="#f2cbb6" stroke="#1b1829" stroke-width="3" />
-            <path d="M-25 -46 C-25 -76, 25 -76, 25 -46 C15 -56, -8 -55, -25 -46 Z" fill="#231d2c" />
-            <circle cx="-6" cy="-43" r="2.6" fill="#1b1829" />
-            <circle cx="10" cy="-43" r="2.6" fill="#1b1829" />
-            <path d="M-2 -33 Q4 -29 9 -33" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
-          </g>
-          <g transform="translate(-4, 72)">
-            <rect x="-46" y="-15" width="92" height="26" rx="13" class="name-pill" />
-            <text y="3" text-anchor="middle" class="name-text">Miguel</text>
-          </g>
+        <g transform="translate(-4, 72)">
+          <rect x="-46" y="-15" width="92" height="26" rx="13" class="name-pill" />
+          <text y="3" text-anchor="middle" class="name-text">Miguel</text>
         </g>
+      </g>
 
-        <!-- Michaella (right, sitting on grass with themed hood/ears) -->
-        <g id="michaella" transform="translate(505, 426)">
-          <g class="idle-sway-alt">
-            <path d="M6 28 L-32 45 L-52 45" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M-18 -16 Q0 -25 18 -16 L28 34 L-28 34 Z" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-            <ellipse cx="-16" cy="-76" rx="8" ry="20" transform="rotate(-10 -16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-            <ellipse cx="16" cy="-76" rx="8" ry="20" transform="rotate(10 16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-            <circle cx="0" cy="-42" r="26" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
-            <circle cx="0" cy="-40" r="19" fill="#f7d6c6" stroke="#1b1829" stroke-width="2.5" />
-            <circle cx="19" cy="-58" r="6" fill="#fff3b0" stroke="#1b1829" stroke-width="2" />
-            <circle cx="-10" cy="-41" r="2.6" fill="#1b1829" />
-            <circle cx="6" cy="-41" r="2.6" fill="#1b1829" />
-            <ellipse cx="-14" cy="-35" rx="4" ry="2.2" fill="#ff8fab" opacity="0.65" />
-            <path d="M-8 -31 Q-2 -27 3 -31" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
-          </g>
-          <g transform="translate(8, 70)">
-            <rect x="-56" y="-15" width="112" height="26" rx="13" class="name-pill" />
-            <text y="3" text-anchor="middle" class="name-text">Michaella</text>
-          </g>
+      <g transform="translate(505, 426)">
+        <g class="idle-sway-alt">
+          <path d="M6 28 L-32 45 L-52 45" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-18 -16 Q0 -25 18 -16 L28 34 L-28 34 Z" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+          <ellipse cx="-16" cy="-76" rx="8" ry="20" transform="rotate(-10 -16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+          <ellipse cx="16" cy="-76" rx="8" ry="20" transform="rotate(10 16 -76)" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+          <circle cx="0" cy="-42" r="26" fill="var(--accent)" stroke="#1b1829" stroke-width="3" />
+          <circle cx="0" cy="-40" r="19" fill="#f7d6c6" stroke="#1b1829" stroke-width="2.5" />
+          <circle cx="19" cy="-58" r="6" fill="#fff3b0" stroke="#1b1829" stroke-width="2" />
+          <circle cx="-10" cy="-41" r="2.6" fill="#1b1829" />
+          <circle cx="6" cy="-41" r="2.6" fill="#1b1829" />
+          <ellipse cx="-14" cy="-35" rx="4" ry="2.2" fill="#ff8fab" opacity="0.65" />
+          <path d="M-8 -31 Q-2 -27 3 -31" fill="none" stroke="#1b1829" stroke-width="2.4" stroke-linecap="round" />
         </g>
-      </svg>
+        <g transform="translate(8, 70)">
+          <rect x="-56" y="-15" width="112" height="26" rx="13" class="name-pill" />
+          <text y="3" text-anchor="middle" class="name-text">Michaella</text>
+        </g>
+      </g>
+    </svg>
+  </main>
+
+  <article id="letterModal" class="letter-backdrop" onclick="if(event.target===this)closeLetter()">
+    <div class="letter-sheet">
+      <button type="button" class="close-btn" onclick="closeLetter()">Close</button>
+      <p style="margin:0 0 4px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8b5a76;">Under Every Constellation</p>
+      <h2 style="margin:0 0 16px;font-size:26px;">For Michaella,</h2>
+      <p style="line-height:1.72;">Even miles apart, you are the brightest star I look for when the sky gets quiet.</p>
+      <p style="line-height:1.72;">Sitting here in my thoughts with you, watching every line connect like our story, I just want you to know how deeply I cherish you.</p>
+      <p style="margin-top:18px;font-weight:700;text-align:right;">— Miguel</p>
     </div>
+  </article>
 
-    <!-- Unfolding Letter Sheet -->
-    <article id="letterModal" class="letter-backdrop" aria-hidden="true">
-      <div class="letter-sheet">
-        <button type="button" id="closeLetter" class="close-btn" aria-label="Close letter">Close</button>
-        <p class="letter-kicker">Under Every Constellation</p>
-        <h2>For Michaella,</h2>
-        <div id="letterContent" class="letter-body">
-          <p>Even miles apart, you are the brightest star I look for when the sky gets quiet.</p>
-          <p>Sitting here in my thoughts with you, watching every line connect like our story, I just want you to know how deeply I cherish you—your laugh, your patience, and the way you make ordinary days feel warm.</p>
-          <p>Keep shining, my love. Wherever the night takes us, I’m always right beside
+  <script>
+    const PASS = "102420";
+    const GROUPS = [
+      [[135,115],[185,88],[240,112],[278,156],[218,178],[185,88]],
+      [[635,92],[692,74],[748,108],[786,162],[726,186],[682,144]],
+      [[335,76],[405,58],[450,96],[495,58],[565,76]]
+    ];
+
+    function tryUnlock() {
+      const val = document.getElementById("passInput").value.replace(/\s+/g, "");
+      if (val === PASS) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("skyScreen").style.display = "block";
+        drawSky();
+        const audio = document.getElementById("bgMusic");
+        audio.play().then(() => {
+          document.getElementById("audioBtn").textContent = "Pause Paraluman";
+        }).catch(() => {});
+      } else {
+        document.getElementById("passError").textContent = "Not quite—try our birthday.";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", tryUnlock);
+    document.getElementById("passInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+
+    function pickTheme(cls, btn) {
+      document.body.className = cls;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function toggleAudio() {
+      const audio = document.getElementById("bgMusic");
+      const btn = document.getElementById("audioBtn");
+      if (audio.paused) { audio.play().catch(() => {}); btn.textContent = "Pause Paraluman"; }
+      else { audio.pause(); btn.textContent = "Play Paraluman"; }
+    }
+
+    function drawSky() {
+      const stars = document.getElementById("starField");
+      const lines = document.getElementById("constellationLines");
+      const nodes = document.getElementById("constellationNodes");
+      const grass = document.getElementById("grassTufts");
+      stars.innerHTML = lines.innerHTML = nodes.innerHTML = grass.innerHTML = "";
+
+      for (let i = 0; i < 100; i++) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", (Math.random() * 900).toFixed(1));
+        c.setAttribute("cy", (Math.random() * 340).toFixed(1));
+        c.setAttribute("r", (Math.random() * 1.8 + 0.6).toFixed(1));
+        c.setAttribute("fill", "#fff9e8");
+        c.setAttribute("opacity", (Math.random() * 0.7 + 0.25).toFixed(2));
+        stars.appendChild(c);
+      }
+
+      let delay = 200;
+      GROUPS.forEach((pts) => {
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1,y1] = pts[i], [x2,y2] = pts[i+1];
+          const len = Math.hypot(x2-x1, y2-y1);
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("x1", x1); l.setAttribute("y1", y1);
+          l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+          l.setAttribute("stroke", "#fff3cc"); l.setAttribute("stroke-width", "2.2");
+          l.setAttribute("stroke-dasharray", len); l.setAttribute("stroke-dashoffset", len);
+          l.style.transition = "stroke-dashoffset 0.7s ease";
+          lines.appendChild(l);
+          setTimeout(() => { l.setAttribute("stroke-dashoffset", "0"); }, delay);
+          delay += 220;
+        }
+        pts.forEach(([cx,cy]) => {
+          const n = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          n.setAttribute("cx", cx); n.setAttribute("cy", cy); n.setAttribute("r", "4.8");
+          n.setAttribute("fill", "#fff"); n.setAttribute("stroke", "var(--accent)"); n.setAttribute("stroke-width", "2");
+          nodes.appendChild(n);
+        });
+      });
+
+      for (let i = 0; i < 36; i++) {
+        const x = 40 + Math.random() * 820, y = 415 + Math.random() * 110, h = 10 + Math.random() * 14;
+        const b = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        b.setAttribute("d", `M${x} ${y} Q${x-5} ${y-h*0.6} ${x-2} ${y-h}`);
+        b.setAttribute("fill", "none"); b.setAttribute("stroke", "var(--accent)"); b.setAttribute("opacity", "0.35");
+        grass.appendChild(b);
+      }
+    }
+
+    function openLetter() { document.getElementById("letterModal").classList.add("open"); }
+    function closeLetter() { document.getElementById("letterModal").classList.remove("open"); }
+  </script>
+</body>
+</html>
